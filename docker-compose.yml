@@ -1,0 +1,111 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: invoice_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  ingestion-service:
+    build: 
+      context: ./ingestion-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/invoice_db
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./uploads:/app/uploads
+      - ./ingestion-service:/app
+
+  ocr-worker:
+    build:
+      context: ./ocr-service
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/invoice_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - PADDLEOCR_HOME=/app/.paddleocr
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./uploads:/app/uploads
+      - ./ocr-service:/app
+      - ./paddleocr-cache:/app/.paddleocr
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       # Enable GPU if available, else omit
+    #       # devices:
+    #       #   - driver: nvidia
+    #       #     count: 1
+    #       #     capabilities: [gpu]
+
+  audit-service:
+    build:
+      context: ./audit-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/invoice_db
+      - SMTP_SERVER=smtp.example.com
+      - SMTP_PORT=587
+      - SMTP_USER=test
+      - SMTP_PASSWORD=password
+    depends_on:
+      - db
+
+  rag-service:
+    build:
+      context: ./rag-service
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    env_file:
+      - ./.env
+    environment:
+      - RAG_DATA_DIR=/app/data
+    volumes:
+      - ./uploads:/app/uploads
+      - ./rag-data:/app/data
+      - ./rag-service:/app
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      # Browser needs to hit the host machine's port mapping, not internal docker network hostname
+      - VITE_INGESTION_API_URL=http://localhost:8000
+      - VITE_AUDIT_API_URL=http://localhost:8001
+      - VITE_RAG_API_URL=http://localhost:8002
+    depends_on:
+      - ingestion-service
+      - audit-service
+      - rag-service
+
+volumes:
+  postgres_data:

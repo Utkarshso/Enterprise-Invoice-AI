@@ -1,0 +1,27 @@
+fastapi==0.109.2
+uvicorn==0.27.1
+python-multipart==0.0.9
+pydantic==2.6.1
+pydantic-settings
+requests==2.31.0
+numpy==1.26.4
+opencv-python-headless==4.9.0.80
+paddlepaddle==2.6.2
+paddleocr>=2.7.0.3
+transformers>=4.40.0
+torch>=2.2.0; platform_system == "Linux"
+
+Pillow==10.2.0
+scikit-image==0.22.0
+pdf2image==1.17.0
+PyYAML==6.0.1
+bitsandbytes
+accelerate
+sentencepiece
+protobuf
+einops
+
+pillow-avif-plugin
+celery[redis]
+SQLAlchemy
+psycopg2-binary

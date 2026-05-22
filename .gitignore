@@ -1,0 +1,6 @@
+.env
+frontend/node_modules/
+rag-data/
+paddleocr-cache/
+__pycache__/
+*.pyc
