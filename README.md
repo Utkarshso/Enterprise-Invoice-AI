@@ -209,26 +209,4 @@ All services access uploaded files via Docker volume mounting to ensure the OCR 
 - Docker Compose shows a deprecation warning about the `version` field (does not affect functionality)
 - OCR currently runs on CPU only; GPU acceleration not yet implemented
 
-## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- PaddleOCR for OCR capabilities
-- Google Gemini for AI-powered insights
-- FastAPI for the robust backend framework
-- The open-source community
-
-
-⭐ If you found this project helpful, please consider giving it a star!
